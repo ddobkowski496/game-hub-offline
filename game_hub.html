@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Hub</title>
+    <link id="game-hub-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjEwIiBmaWxsPSIjMGIwYzEwIi8+CjxwYXRoIGQ9Ik0yMCA4aDI0bDEyIDIwLTEyIDIwSDIwTDggMjh6IiBmaWxsPSJub25lIiBzdHJva2U9IiM0NWYzZmYiIHN0cm9rZS13aWR0aD0iNCIvPgo8cGF0aCBkPSJNMjQgMThoMTZsNiAxMC02IDEwSDI0bC02LTEweiIgZmlsbD0iIzJjMzU0MCIgc3Ryb2tlPSIjNjZmY2YxIiBzdHJva2Utd2lkdGg9IjIiLz4KPGNpcmNsZSBjeD0iMzIiIGN5PSIyOCIgcj0iNCIgZmlsbD0iIzQ1ZjNmZiIvPgo8L3N2Zz4=">
+    <style>
+        :root {
+            --bg-primary: #0b0c10;
+            --bg-sidebar: #1f2833;
+            --bg-card: #2c3540;
+            --text-main: #c5c6c7;
+            --text-light: #ffffff;
+            --text-muted: #66fcf1;
+            --accent: #45f3ff;
+            --accent-hover: #1fbcff;
+            --danger: #ff4d4d;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace, system-ui;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            border-right: 2px solid #000;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        #sidebar.collapsed {
+            width: 0px;
+            overflow: hidden;
+            border-right: none;
+        }
+
+        .sidebar-header {
+            padding: 20px 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-light);
+            border-bottom: 2px solid #000;
+            white-space: nowrap;
+            text-align: center;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px 10px;
+        }
+
+        .menu-title {
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin: 20px 0 10px 5px;
+            border-bottom: 1px dashed var(--bg-card);
+            padding-bottom: 3px;
+        }
+
+        .menu-title:first-of-type {
+            margin-top: 5px;
+        }
+
+        .game-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .game-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .game-btn {
+            width: 100%;
+            padding: 10px 8px;
+            background: none;
+            border: none;
+            color: var(--text-main);
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 30px;
+        }
+
+        .game-btn::before {
+            content: "○ ";
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .game-btn:hover, .game-btn.active {
+            background-color: var(--bg-card);
+            color: var(--text-light);
+            font-weight: bold;
+        }
+
+        .game-btn.active::before {
+            content: "● ";
+        }
+
+        .delete-btn {
+            position: absolute;
+            right: 5px;
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+        }
+
+        .game-item:hover .delete-btn {
+            display: flex;
+        }
+
+        .sidebar-footer {
+            padding: 15px 10px;
+            border-top: 2px solid #000;
+            background-color: #151b23;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .io-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 8px 4px;
+            background-color: var(--bg-card);
+            border: 1px solid #4f5d75;
+            color: var(--text-main);
+            cursor: pointer;
+            font-size: 0.72rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background-color: var(--text-main);
+            color: var(--bg-primary);
+        }
+
+        .primary-btn {
+            background-color: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .primary-btn:hover {
+            background-color: var(--accent);
+            color: var(--bg-primary);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        #main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-primary);
+            position: relative;
+            height: 100%;
+            width: 100%;
+        }
+
+        .top-bar {
+            height: 45px;
+            background-color: var(--bg-sidebar);
+            border-bottom: 2px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            flex-shrink: 0;
+        }
+
+        .left-controls, .right-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon-toggle {
+            font-size: 1.1rem;
+            background: none;
+            border: none;
+            color: var(--accent);
+            cursor: pointer;
+            padding: 4px 8px;
+            border: 1px solid transparent;
+        }
+
+        .icon-toggle:hover {
+            border-color: var(--accent);
+            background-color: var(--bg-card);
+        }
+
+        #current-game-title {
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .game-viewport {
+            flex: 1;
+            position: relative;
+            background-color: #000;
+            width: 100%;
+            height: 100%;
+        }
+
+        #game-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        .no-game-placeholder {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: 80%;
+            max-width: 600px;
+        }
+
+        .no-game-placeholder h3 {
+            margin-bottom: 15px;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.15rem;
+        }
+
+        .no-game-placeholder p {
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background-color: var(--bg-sidebar);
+            border: 2px solid var(--accent);
+            width: 360px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: var(--text-light);
+            border-bottom: 1px solid #000;
+            padding-bottom: 4px;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 8px;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--bg-card);
+            color: var(--accent);
+            outline: none;
+            font-size: 0.9rem;
+            font-family: monospace;
+        }
+
+        .modal-input:focus {
+            border-color: var(--accent);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .modal-btn {
+            padding: 6px 14px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 1px solid var(--text-main);
+            background: transparent;
+            color: var(--text-main);
+        }
+
+        .modal-btn:hover {
+            background-color: var(--text-main);
+            color: var(--bg-primary);
+        }
+
+        .modal-confirm {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .modal-confirm:hover {
+            background-color: var(--accent);
+            color: var(--bg-primary);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- Geometric arcade treatment --- */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.18;
+            background-image:
+                linear-gradient(30deg, transparent 48%, rgba(69,243,255,.14) 49%, transparent 50%),
+                linear-gradient(150deg, transparent 48%, rgba(69,243,255,.10) 49%, transparent 50%);
+            background-size: 34px 58px;
+            z-index: 0;
+        }
+
+        #sidebar, #main-content { position: relative; }
+        #sidebar::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: -7px;
+            width: 1px;
+            height: 100%;
+            background: var(--accent);
+            opacity: .25;
+            pointer-events: none;
+        }
+
+        .sidebar-header,
+        .top-bar {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-header::before,
+        .top-bar::before {
+            content: "◇  ◇  ◇  ◇  ◇  ◇  ◇";
+            position: absolute;
+            color: var(--accent);
+            opacity: .16;
+            font-size: 1.4rem;
+            letter-spacing: 10px;
+            white-space: nowrap;
+            transform: translateY(-2px);
+            pointer-events: none;
+        }
+
+        .sidebar-header::after {
+            content: "";
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            bottom: 5px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: .5;
+        }
+
+        .game-item {
+            border-left: 1px solid transparent;
+            transition: border-color .15s ease, transform .15s ease;
+        }
+
+        .game-item:hover {
+            border-left-color: var(--accent);
+            transform: translateX(2px);
+        }
+
+        /* Hexagon sidebar markers */
+        .game-btn::before {
+            content: "⬡ ";
+            display: inline-block;
+            color: var(--accent);
+            font-size: 1.05em;
+            font-weight: bold;
+            width: 1.35em;
+            text-shadow: 0 0 5px rgba(69,243,255,.35);
+        }
+
+        .game-btn.active::before {
+            content: "⬢ ";
+            color: var(--accent);
+            text-shadow: 0 0 8px var(--accent);
+        }
+
+        .action-btn,
+        .modal-btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn::after,
+        .modal-btn::after {
+            content: "";
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            border-top: 1px solid var(--accent);
+            border-right: 1px solid var(--accent);
+            right: 3px;
+            top: 3px;
+            opacity: .7;
+        }
+
+        .game-viewport::before,
+        .game-viewport::after {
+            content: "";
+            position: absolute;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .game-viewport::before {
+            inset: 12px;
+            border: 1px solid rgba(69,243,255,.10);
+            clip-path: polygon(0 18px, 18px 0, calc(100% - 18px) 0, 100% 18px,
+                              100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px));
+        }
+
+        .game-viewport::after {
+            width: 90px;
+            height: 90px;
+            right: 28px;
+            bottom: 28px;
+            border: 1px solid rgba(69,243,255,.12);
+            transform: rotate(30deg);
+        }
+
+        .modal-content {
+            position: relative;
+            box-shadow: 0 0 0 1px rgba(69,243,255,.12), 0 0 30px rgba(69,243,255,.08);
+            clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px),
+                              calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+        }
+
+        .modal-content::before {
+            content: "◆";
+            position: absolute;
+            top: 6px;
+            right: 10px;
+            color: var(--accent);
+            opacity: .45;
+        }
+
+        .no-game-placeholder::before {
+            content: "⬡  ◇  ⬡";
+            display: block;
+            color: var(--accent);
+            font-size: 1.5rem;
+            letter-spacing: 8px;
+            margin-bottom: 12px;
+            opacity: .65;
+        }
+
+        .menu-title {
+            position: relative;
+        }
+
+        .menu-title::after {
+            content: "///";
+            float: right;
+            color: var(--accent);
+            opacity: .35;
+            letter-spacing: 2px;
+        }
+
+
+        .offline-badge {
+            margin-top: 7px;
+            font-size: .62rem;
+            letter-spacing: 2px;
+            color: var(--accent);
+            opacity: .75;
+        }
+
+        body.dev-mode { --bg-primary:#050505; --bg-sidebar:#260909; --bg-card:#3b1111; --text-main:#f5dede; --text-light:#ffffff; --text-muted:#ff7777; --accent:#ff2424; --danger:#ff3535; }
+        body.dev-mode .top-bar, body.dev-mode .sidebar-footer { background:#100303; }
+        .game-icon { display:inline-block; width:1.35em; color:var(--accent); text-shadow:0 0 7px var(--accent); }
+        .selection-list { max-height:38vh; overflow:auto; display:flex; flex-direction:column; gap:8px; }
+        .selection-row { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:8px; padding:7px; border-bottom:1px solid var(--bg-card); }
+        .selection-row button { padding:6px 9px; cursor:pointer; color:var(--text-main); background:transparent; border:1px solid var(--text-muted); }
+        .selection-row button:hover { color:var(--bg-primary); background:var(--accent); }
+        .selection-row .remove-game { border-color:var(--danger); color:var(--danger); }
+        .file-note { font-size:.7rem; color:var(--text-muted); line-height:1.4; }
+        .creator-credit { margin-top:8px; text-align:center; }
+        .creator-credit img { display:block; width:100%; max-width:250px; max-height:80px; height:auto; object-fit:contain; margin:0 auto; }
+        .copyright-toggle { color:var(--accent); background:none; border:0; cursor:pointer; padding:3px 12px; font-size:1rem; }
+        .copyright-notice { color:var(--text-muted); font-size:.58rem; line-height:1.4; padding:0 8px 6px; }
+        .copyright-notice p { margin:3px 0; }
+        .suggestions-tab { font-size:.7rem; white-space:nowrap; }
+        .suggestions-list { max-height:55vh; overflow:auto; display:flex; flex-direction:column; gap:7px; }
+        .suggestion-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:7px; border-bottom:1px solid var(--bg-card); }
+        .dev-modal-content { width:95vw; height:95vh; max-height:95vh; padding:16px; gap:10px; }
+        .dev-page-tabs { display:flex; gap:8px; flex-shrink:0; }
+        .dev-page-tab.active { color:var(--accent); border-color:var(--accent); }
+        .dev-page { min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; padding-right:5px; }
+        .dev-page[hidden] { display:none; }
+        .dev-page .selection-list { max-height:34vh; }
+        .dev-page .suggestions-list { max-height:50vh; }
+        .viewer-suggestion-form { display:grid; gap:8px; }
+        .viewer-suggestion-form textarea { width:100%; min-height:95px; resize:vertical; padding:9px; background:var(--bg-primary); color:var(--text-main); border:1px solid var(--accent); font:inherit; }
+        .viewer-submissions { max-height:18vh; overflow:auto; }
+        .viewer-submission { padding:6px; border-bottom:1px solid var(--bg-card); font-size:.75rem; overflow-wrap:anywhere; }
+        .legal-modal { z-index:500; }
+        .legal-content { width:min(760px,94vw); max-height:92vh; overflow:auto; }
+        .legal-tabs { display:flex; gap:8px; margin:10px 0; }
+        .legal-tab.active { border-color:var(--accent); color:var(--accent); }
+        .legal-copy,.legal-copy * { user-select:text; -webkit-user-select:text; }
+        .legal-copy { max-height:55vh; overflow:auto; color:var(--text-main); font-size:.8rem; line-height:1.5; padding:8px; border:1px solid var(--bg-card); }
+        .legal-copy h2 { font-size:1rem; color:var(--accent); }
+        .legal-copy h3 { font-size:.82rem; margin:14px 0 4px; }
+        .legal-copy p { margin:6px 0; }
+        .legal-copy a { color:var(--accent); }
+        .legal-consent { display:flex; gap:8px; align-items:flex-start; margin-top:12px; font-size:.75rem; color:var(--text-main); }
+        .legal-consent input { flex-shrink:0; margin:2px 0 0; }
+        .top-bar select { color:var(--text-main); background:var(--bg-primary); border:1px solid var(--bg-card); padding:5px; }
+        .game-btn::before, .game-btn.active::before { content:none; }
+        #details-modal { z-index:101; }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar">
+        <div class="sidebar-header">
+            Game Hub
+        </div>
+
+        <div class="sidebar-menu">
+            <div class="menu-title">Arcade Deck</div>
+            <ul id="game-list" class="game-list"></ul>
+        </div>
+        <div class="sidebar-footer">
+            <div class="menu-title" style="margin:0 0 4px 0;">Local Profile System</div>
+            <div class="io-grid">
+                <button class="action-btn" onclick="exportLibrary()">⬇ Export Master File</button>
+                <button class="action-btn" onclick="triggerImport()">⬆ Import Master File</button>
+            </div>
+            <input type="file" id="import-file" class="hidden" accept=".json" onchange="importLibrary(event)">
+
+            <div class="menu-title" style="margin:4px 0 4px 0;">Developer Tools</div>
+            <button class="action-btn primary-btn" onclick="openPasswordModal()">⚙ Open DEV TOOLS</button>
+            <div class="creator-credit"><img src="data:image/png;base64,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" alt="AGAPOPPLOUTUS since 2026"><button id="copyright-toggle" class="copyright-toggle" type="button" aria-expanded="false" aria-controls="copyright-notice" onclick="toggleCopyright()">▸</button><div id="copyright-notice" class="copyright-notice" hidden><p>© 2026 Agapoploutus. All Rights Reserved.</p><p>Unauthorized duplication or publication of any materials from this site is strictly prohibited.</p></div></div>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div class="top-bar">
+            <div class="left-controls">
+                <button class="icon-toggle" onclick="toggleSidebar()" title="Toggle Deck Panel">☰</button>
+                <div id="current-game-title">No Active Game Session</div>
+            </div>
+            <div class="right-controls">
+                <button class="icon-toggle suggestions-tab" type="button" onclick="openPlayerSuggestions()" title="Game suggestions">Suggestions</button>
+                <button class="icon-toggle" onclick="reloadGame()" title="Reload game">⟳</button>
+                <select id="theme-picker" onchange="setTheme(this.value)" aria-label="Theme"><option value="cyan">Cyan</option><option value="red">Red</option><option value="green">Green</option><option value="purple">Purple</option></select>
+                <button class="icon-toggle" onclick="openCustomizeModal()" title="Customize Game Hub">⚙</button>
+                <button class="icon-toggle" onclick="toggleFullscreen()" title="Toggle fullscreen">⛶</button>
+            </div>
+        </div>
+
+        <div class="game-viewport" id="viewport-container">
+            <div id="placeholder" class="no-game-placeholder">
+                <h3>No Active Game Session</h3>
+                <p>Select a title from your collapsible dashboard module to launch its runtime loop.</p>
+            </div>
+            <iframe id="game-frame" class="hidden" src="" allow="autoplay; fullscreen; gamepad"></iframe>
+        </div>
+    </div>
+
+
+    <div id="customize-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">Customize Game Hub</div>
+            <label style="font-size:.72rem;color:var(--text-muted);">TAB TITLE</label>
+            <input type="text" id="custom-title-input" class="modal-input" placeholder="Game Hub">
+            <label style="font-size:.72rem;color:var(--text-muted);">FAVICON SVG / EMOJI</label>
+            <input type="text" id="custom-favicon-input" class="modal-input" placeholder="Paste an emoji or SVG data/image URL">
+            <div style="font-size:.68rem;line-height:1.5;color:var(--text-main);opacity:.8;">
+                Use an emoji (◆, ⬡, 🎮) or a local/data SVG image source. Nothing is sent online.
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn" onclick="resetCustomization()">Reset</button>
+                <button class="modal-btn" onclick="closeModal('customize-modal')">Cancel</button>
+                <button class="modal-btn modal-confirm" onclick="saveCustomization()">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="password-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">Authentication Required</div>
+            <input type="password" id="password-input" class="modal-input" placeholder="ACCESS KEY...">
+            <div class="modal-actions">
+                <button class="modal-btn" onclick="closeModal('password-modal')">Abort</button>
+                <button class="modal-btn modal-confirm" onclick="verifyPassword()">Execute</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="details-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">Compile Game Array</div>
+            <input type="text" id="game-name-input" class="modal-input" placeholder="GAME TITLE (e.g. Retro Bowl)">
+            <input type="text" id="game-icon-input" class="modal-input" placeholder="GAME ICON (e.g. 🏈)">
+            <input type="text" id="game-path-input" class="modal-input" placeholder="REPOSITORY FILE (e.g. my_game.html)">
+            <div class="file-note">Enter the relative path to an HTML game file in this GitHub repository. Do not enter a web address.</div>
+            <div class="modal-actions">
+                <button class="modal-btn" onclick="closeModal('details-modal')">Cancel</button>
+                <button class="modal-btn modal-confirm" onclick="saveNewGame()">Add Game</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="selection-modal" class="modal">
+        <div class="modal-content dev-modal-content">
+            <div class="modal-title">Developer Tools</div>
+            <div class="dev-page-tabs"><button id="dev-tab-1" class="modal-btn dev-page-tab active" onclick="setDevPage(1)">1 · Games</button><button id="dev-tab-2" class="modal-btn dev-page-tab" onclick="setDevPage(2)">2 · Suggestions & Security</button></div>
+            <section id="dev-page-1" class="dev-page">
+                <div class="file-note">Manage games in the library. Paused games are hidden from players.</div>
+                <div id="selection-list" class="selection-list"></div>
+                <div class="modal-actions"><button class="modal-btn modal-confirm" onclick="openModal('details-modal')">Add HTML Game</button></div>
+            </section>
+            <section id="dev-page-2" class="dev-page" hidden>
+                <div class="menu-title">Suggested Games</div>
+                <div class="file-note">Add a title after its HTML file is present in this repository.</div>
+                <div id="developer-suggestions-list" class="suggestions-list"></div>
+                <div class="menu-title">Change DEV TOOLS Password</div>
+                <input type="password" id="new-dev-password" class="modal-input" placeholder="NEW PASSWORD">
+                <input type="password" id="confirm-dev-password" class="modal-input" placeholder="CONFIRM NEW PASSWORD">
+                <div class="file-note">This password is saved in this browser. The initial password is 071812.</div>
+                <div class="modal-actions"><button class="modal-btn modal-confirm" onclick="changeDevPassword()">Save Password</button></div>
+            </section>
+            <div class="modal-actions"><button class="modal-btn" onclick="closeSelection()">Done</button><button class="modal-btn" onclick="setDevPage(1)">Back</button><button class="modal-btn modal-confirm" onclick="setDevPage(2)">Next</button></div>
+        </div>
+    </div>
+
+
+    <div id="legal-modal" class="modal legal-modal active" role="dialog" aria-modal="true" aria-labelledby="legal-heading">
+      <div class="modal-content legal-content">
+        <div class="modal-title" id="legal-heading">Welcome to Game Hub</div>
+        <div class="legal-tabs"><button type="button" class="modal-btn legal-tab active" onclick="showLegalTab('terms',this)">Terms of Service</button><button type="button" class="modal-btn legal-tab" onclick="showLegalTab('privacy',this)">Privacy Policy</button></div>
+        <section id="legal-terms" class="legal-copy">
+          <h2>Terms of Service</h2><p><strong>Last Updated: September 26, 2026</strong></p>
+          <p>Welcome to Game Hub! These Terms of Service ("Terms") govern your access to and use of the website located at <a href="https://game-hub-website-khaki.vercel.app" target="_blank" rel="noopener">https://game-hub-website-khaki.vercel.app</a> (the "Site") and any games, developer tools, or services provided through the Site (collectively, the "Services"). By accessing or using our Services, you agree to be bound by these Terms.</p>
+          <h3>1. Eligibility and Accounts</h3><p>You must be at least 13 years of age to use this Site. When you utilize our local profile system, developer tools, or save configurations in your browser, you agree to maintain the security of your local configurations. You are responsible for all activities that occur under your session.</p>
+          <h3>2. Intellectual Property Rights</h3><p>All software, design, text, layout, and gaming configurations on Game Hub are the exclusive property of Game Hub or its licensors. You are granted a limited, non-exclusive, non-transferable license to access and play the games hosted on the Site for personal, non-commercial entertainment purposes only. You may not copy, reverse-engineer, modify, or distribute the Site's underlying code or assets without prior written consent.</p>
+          <h3>3. Developer Tools and Custom Content</h3><p>If you use our Developer Tools to compile game arrays, import/export master files, or load HTML games via local paths, you certify that you have the legal right, licenses, and permissions to use and test those files. We do not host or store your custom local files on our remote servers; they run locally within your browser environment.</p>
+          <h3>4. Acceptable Use</h3><p>You agree not to misuse the Services. Prohibited actions include:</p><ul><li>Attempting to bypass, crack, or brute-force the Developer Tools password.</li><li>Injecting malicious code, malware, or scripts into the game compiler or repository paths.</li><li>Disrupting the performance or runtime loops of the Site for other users.</li></ul>
+          <h3>5. Limitation of Liability</h3><p>THE SERVICES ARE PROVIDED ON AN "AS IS" AND "AS AVAILABLE" BASIS WITHOUT WARRANTIES OF ANY KIND. GAME HUB DISCLAIMS ALL LIABILITY FOR ANY BUGS, ERRORS, DOWNTIME, OR LOSS OF LOCAL BROWSER DATA, SAVES, OR CONFIGURATIONS.</p>
+          <h3>6. Governing Law</h3><p>These Terms shall be governed by and construed in accordance with the laws of your local jurisdiction, without regard to its conflict of law provisions.</p>
+          <h3>7. Contact Us</h3><p>If you have any questions about these Terms, please contact us at: TBR</p>
+        </section>
+        <section id="legal-privacy" class="legal-copy" hidden>
+          <h2>Privacy Policy</h2><p><strong>Last Updated: September 26, 2026</strong></p><p>Game Hub ("we", "us", or "our") operates the website <a href="https://game-hub-website-khaki.vercel.app" target="_blank" rel="noopener">https://game-hub-website-khaki.vercel.app</a>. We are committed to protecting your privacy. This Privacy Policy explains how data is handled when you visit our Site.</p>
+          <h3>1. Local Data Processing (Privacy First)</h3><p>Game Hub is built with a privacy-first approach.</p><ul><li><strong>Local Profile System:</strong> Your game settings, active game sessions, preferences, and developer tools passwords are saved locally in your own browser (using local storage or cookies).</li><li><strong>Master Files:</strong> When you use the "Export Master File" or "Import Master File" tools, the data is processed entirely on your local machine. Nothing is sent online or uploaded to our servers.</li><li><strong>Custom Games:</strong> Compiling HTML games uses relative paths in the repository environment and executes locally within your browser runtime loop.</li></ul>
+          <h3>2. Information We Collect Automatically</h3><p>Because our platform is hosted via Vercel, minor standard web analytics data may be processed dynamically at build time or page view to ensure site stability, security, and performance. This includes anonymous metrics such as device type, browser type, and operating system. We do not collect or track individually identifiable personal information (such as your name or exact GPS location) through these analytics.</p>
+          <h3>3. Third-Party Links</h3><p>Our repository environment may link to external developer services, including GitHub. We are not responsible for the privacy practices or content of third-party websites. We encourage you to read the privacy policies of any third-party sites you visit.</p>
+          <h3>4. Data Security</h3><p>The Developer Tools access code is stored in this browser and is not a secure account credential. Do not reuse a sensitive password for it. Since your data lives in your browser, the security of your local game profiles and master files depends on the security of your personal electronic device.</p>
+          <h3>5. Your Rights</h3><p>Since we do not collect or store your personal data on a centralized server, we do not have user data to delete or modify upon request. You can completely wipe your local profile, history, and passwords at any time simply by clearing your browser's cache and site data for this domain.</p>
+          <h3>6. Changes to This Policy</h3><p>We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last Updated" date.</p>
+          <h3>7. Contact Us</h3><p>If you have any questions or concerns about this Privacy Policy, please reach out to us at: TBR</p>
+        </section>
+        <label class="legal-consent"><input type="checkbox" id="legal-agree" onchange="document.getElementById('legal-continue').disabled=!this.checked"> I have read and agree to the Terms of Service and Privacy Policy.</label>
+        <div class="modal-actions"><button id="legal-continue" class="modal-btn modal-confirm" onclick="acceptLegalTerms()" disabled>Continue</button></div>
+      </div>
+    </div>
+    <div id="suggestions-modal" class="modal"><div class="modal-content" style="width:min(600px,94vw);"><div class="modal-title">Game Suggestions</div><div class="file-note">Suggest a game for the hub. This offline form saves suggestions only in this browser; it does not send them to the site owner.</div><form class="viewer-suggestion-form" onsubmit="submitViewerSuggestion(event)"><textarea id="viewer-suggestion-input" maxlength="300" placeholder="What game should we add?"></textarea><button class="modal-btn modal-confirm" type="submit">Submit Suggestion</button></form><div id="viewer-submissions" class="viewer-submissions"></div><div class="modal-actions"><button class="modal-btn" onclick="closeModal('suggestions-modal')">Close</button></div></div></div>
+
+    <script>
+        const STORAGE_KEY = 'gamehub_offline_library_v2';
+        const THEME_KEY = 'gamehub_offline_theme';
+        const DEV_PASSWORD_KEY = 'gamehub_dev_tools_password';
+        const DEFAULT_DEV_PASSWORD = '071812';
+        let gamesLibrary = [];
+        let activeObjectUrl = null;
+        const defaultDeck = [
+            {id:'def_1',name:'Football Bros',file:'football-bros.html',icon:'🏈'},
+            {id:'def_2',name:'Basketball Bros',file:'basket-bros.html',icon:'🏀'},
+            {id:'def_3',name:'Soccer Bros',file:'soccer-bros.html',icon:'⚽'},
+            {id:'def_4',name:'Baseball Bros',file:'baseball-bros.html',icon:'⚾'},
+            {id:'def_5',name:'Retro Bowl',file:'retro_bowl.html',icon:'🏈'},
+            {id:'def_6',name:'Retro Bowl College',file:'retro_bowl_college.html',icon:'🏈'},
+            {id:'def_7',name:'Adventure Capitalist',file:'adventure_capitalist.html',icon:'💰'},
+            {id:'def_8',name:'Super Liquid Soccer',file:'super_liquid_soccer.html',icon:'⚽'},
+            {id:'def_18',name:'Slope',file:'slope.html',icon:'🟢'},
+            {id:'def_9',name:'Slope 2',file:'slope-2-player.html',icon:'🟢'},
+            {id:'def_11',name:'Basket Random',file:'basket-random.html',icon:'🏀'},
+            {id:'def_12',name:'Boxing Random',file:'boxing-random.htm',icon:'🥊'},
+            {id:'def_13',name:'Soccer Random',file:'soccer-random.htm',icon:'⚽'},
+            {id:'def_14',name:'Volley Random',file:'volley-random.html',icon:'🏐'},
+            {id:'def_15',name:'Moto X3M',file:'moto-x3m.htm',icon:'🏍️'},
+            {id:'def_16',name:'Moto X3M 2',file:'moto-x3m-2.html',icon:'🏍️'},
+            {id:'def_17',name:'Moto X3M 3',file:'moto-x3m-3.html',icon:'🏍️'}
+        ];
+        const STORE = 'library';
+        let dbPromise;
+        function openDB() {
+            if (!('indexedDB' in window)) return Promise.reject(new Error('This browser does not support offline game storage.'));
+            if (!dbPromise) dbPromise = new Promise((resolve,reject)=>{
+                const request=indexedDB.open('GameHubOffline',1);
+                request.onupgradeneeded=()=>request.result.createObjectStore(STORE);
+                request.onsuccess=()=>resolve(request.result);
+                request.onerror=()=>reject(request.error);
+            });
+            return dbPromise;
+        }
+        async function readLibrary() {
+            const db=await openDB();
+            return new Promise((resolve,reject)=>{ const r=db.transaction(STORE).objectStore(STORE).get(STORAGE_KEY); r.onsuccess=()=>resolve(r.result); r.onerror=()=>reject(r.error); });
+        }
+        async function writeLibrary(value) {
+            const db=await openDB();
+            return new Promise((resolve,reject)=>{ const tx=db.transaction(STORE,'readwrite'); tx.objectStore(STORE).put(value,STORAGE_KEY); tx.oncomplete=()=>resolve(); tx.onerror=()=>reject(tx.error); });
+        }
+        window.addEventListener('DOMContentLoaded', async () => {
+            applyCustomization(); setTheme(localStorage.getItem(THEME_KEY)||'cyan',false);
+            try { const saved=await readLibrary(); gamesLibrary=Array.isArray(saved)?saved.map(g=>{const base=defaultDeck.find(d=>d.id===g.id);return base?{...base,...g,file:base.file}:g;}):defaultDeck.map(g=>({...g})); if(!saved) await writeLibrary(gamesLibrary); if(saved&&!localStorage.getItem('gamehub_super_liquid_seeded')){if(!gamesLibrary.some(g=>g.id==='def_8'))gamesLibrary.push({...defaultDeck.find(g=>g.id==='def_8')});await writeLibrary(gamesLibrary);localStorage.setItem('gamehub_super_liquid_seeded','1');} if(saved&&!localStorage.getItem('gamehub_supplied_games_seeded_v1')){defaultDeck.filter(g=>Number(g.id.slice(4))>=9&&g.id!=='def_18').forEach(base=>{if(!gamesLibrary.some(g=>g.id===base.id||g.name===base.name))gamesLibrary.push({...base});});await writeLibrary(gamesLibrary);localStorage.setItem('gamehub_supplied_games_seeded_v1','1');} if(saved&&!localStorage.getItem('gamehub_original_slope_seeded_v1')){const slope=defaultDeck.find(g=>g.id==='def_18');if(!gamesLibrary.some(g=>g.id===slope.id||g.name===slope.name))gamesLibrary.push({...slope});await writeLibrary(gamesLibrary);localStorage.setItem('gamehub_original_slope_seeded_v1','1');} }
+            catch(error) { gamesLibrary=defaultDeck.map(g=>({...g})); alert('Offline save storage is unavailable in this browser: '+error.message); }
+            renderGameList(); showEntryLegal();
+        });
+        function showEntryLegal(){if(!sessionStorage.getItem('gamehub_legal_acceptance')){openModal('legal-modal');}}
+        function acceptLegalTerms(){if(!document.getElementById('legal-agree').checked)return;sessionStorage.setItem('gamehub_legal_acceptance','accepted');closeModal('legal-modal');}
+        function showLegalTab(which,button){document.getElementById('legal-terms').hidden=which!=='terms';document.getElementById('legal-privacy').hidden=which!=='privacy';document.querySelectorAll('.legal-tab').forEach(b=>b.classList.toggle('active',b===button));}
+        function toggleCopyright(){const notice=document.getElementById('copyright-notice'),button=document.getElementById('copyright-toggle'),expanded=button.getAttribute('aria-expanded')==='true';notice.hidden=expanded;button.setAttribute('aria-expanded',String(!expanded));button.textContent=expanded?'▸':'▾';button.setAttribute('aria-label',expanded?'Expand copyright notice':'Collapse copyright notice');}
+        const suggestedGames=[['Hockey Bros','🏒'],['Tennis Bros','🎾'],['Golf Orbit','⛳'],['Retro Goal','⚽'],['Tiny Fishing','🎣'],['Moto X3M','🏍️'],['Moto X3M 2','🏍️'],['Moto X3M 3','🏍️'],['Drift Boss','🏎️'],['1v1.LOL','🎮'],['Slope','🟢'],['Slope 2','🟢'],['Basket Random','🏀'],['Volley Random','🏐'],['Boxing Random','🥊'],['Soccer Random','⚽']];
+        function openPlayerSuggestions(){renderPlayerSuggestions();openModal('suggestions-modal');}
+        function setDevPage(page){const second=page===2;document.getElementById('dev-page-1').hidden=second;document.getElementById('dev-page-2').hidden=!second;document.getElementById('dev-tab-1').classList.toggle('active',!second);document.getElementById('dev-tab-2').classList.toggle('active',second);document.getElementById('selection-modal').querySelector('.dev-modal-content').scrollTop=0;}
+        function renderPlayerSuggestions(){const list=document.getElementById('viewer-submissions');list.replaceChildren();let entries=[];try{entries=JSON.parse(localStorage.getItem('gamehub_viewer_suggestions')||'[]');}catch{}entries.forEach(text=>{const row=document.createElement('div');row.className='viewer-submission';row.textContent=text;list.append(row);});}
+        function submitViewerSuggestion(event){event.preventDefault();const input=document.getElementById('viewer-suggestion-input'),value=input.value.trim();if(!value)return;let entries=[];try{entries=JSON.parse(localStorage.getItem('gamehub_viewer_suggestions')||'[]');}catch{}entries.unshift(value);entries=entries.slice(0,50);localStorage.setItem('gamehub_viewer_suggestions',JSON.stringify(entries));input.value='';renderPlayerSuggestions();alert('Suggestion saved on this device. It has not been sent to the site owner.');}
+        function renderDeveloperSuggestions(){const list=document.getElementById('developer-suggestions-list');list.replaceChildren();suggestedGames.forEach(([name,icon])=>{const row=document.createElement('div');row.className='suggestion-row';const label=document.createElement('span');label.textContent=icon+' '+name;const button=document.createElement('button');button.className='modal-btn modal-confirm';button.textContent='Add';button.onclick=()=>{document.getElementById('game-name-input').value=name;document.getElementById('game-icon-input').value=icon;document.getElementById('game-path-input').value='';openModal('details-modal');};row.append(label,button);list.append(row);});}
+        function toggleSidebar(){document.getElementById('sidebar').classList.toggle('collapsed');}
+        function toggleFullscreen(){const box=document.getElementById('viewport-container');if(!document.fullscreenElement)box.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.();}
+        function reloadGame(){const frame=document.getElementById('game-frame');if(frame.dataset.content){frame.srcdoc=frame.dataset.content;}else if(frame.src)frame.src=frame.src;}
+        function setTheme(theme,persist=true){const colors={cyan:['#0b0c10','#1f2833','#2c3540','#c5c6c7','#ffffff','#66fcf1','#45f3ff','#1fbcff','#ff4d4d'],red:['#0b0505','#241313','#382020','#e0caca','#ffffff','#ff8a8a','#ef3030','#c51616','#ff4d4d'],green:['#07100c','#17271f','#26382e','#c5d1c8','#ffffff','#8ef0b5','#37d67a','#149d52','#ff4d4d'],purple:['#0d0912','#21182b','#342540','#d2c6dc','#ffffff','#c8a7ee','#a855f7','#7e22ce','#ff4d4d']};
+            if(!colors[theme])theme='cyan';const vars=['--bg-primary','--bg-sidebar','--bg-card','--text-main','--text-light','--text-muted','--accent','--accent-hover','--danger'];vars.forEach((v,i)=>document.documentElement.style.setProperty(v,colors[theme][i]));const p=document.getElementById('theme-picker');if(p)p.value=theme;if(persist)localStorage.setItem(THEME_KEY,theme);}
+        const CUSTOM_TITLE_KEY='game_hub_custom_title', CUSTOM_FAVICON_KEY='game_hub_custom_favicon';
+        function applyCustomization(){document.title=localStorage.getItem(CUSTOM_TITLE_KEY)||'Game Hub';const val=localStorage.getItem(CUSTOM_FAVICON_KEY),link=document.getElementById('game-hub-favicon');if(val&&link){if(val.startsWith('data:image/'))link.href=val;else if(val.length<8)link.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><text y="52" font-size="52">'+val+'</text></svg>');}}
+        function openCustomizeModal(){document.getElementById('custom-title-input').value=localStorage.getItem(CUSTOM_TITLE_KEY)||document.title||'Game Hub';document.getElementById('custom-favicon-input').value=localStorage.getItem(CUSTOM_FAVICON_KEY)||'';openModal('customize-modal');}
+        function saveCustomization(){localStorage.setItem(CUSTOM_TITLE_KEY,document.getElementById('custom-title-input').value.trim()||'Game Hub');const f=document.getElementById('custom-favicon-input').value.trim();if(f)localStorage.setItem(CUSTOM_FAVICON_KEY,f);else localStorage.removeItem(CUSTOM_FAVICON_KEY);applyCustomization();closeModal('customize-modal');}
+        function resetCustomization(){localStorage.removeItem(CUSTOM_TITLE_KEY);localStorage.removeItem(CUSTOM_FAVICON_KEY);document.title='Game Hub';document.getElementById('custom-title-input').value='Game Hub';document.getElementById('custom-favicon-input').value='';}
+        function openModal(id){const modal=document.getElementById(id);modal.classList.add('active');const input=modal.querySelector('input');if(input)input.focus();}
+        function closeModal(id){document.getElementById(id).classList.remove('active');}
+        function openPasswordModal(){document.getElementById('password-input').value='';openModal('password-modal');}
+        function verifyPassword(){if(document.getElementById('password-input').value===(localStorage.getItem(DEV_PASSWORD_KEY)||DEFAULT_DEV_PASSWORD)){closeModal('password-modal');document.body.classList.add('dev-mode');renderSelection();setTimeout(()=>openModal('selection-modal'),150);}else{alert('Access code is incorrect.');closeModal('password-modal');}}
+        function changeDevPassword(){const next=document.getElementById('new-dev-password').value,confirmValue=document.getElementById('confirm-dev-password').value;if(next.length<4){alert('Use a password with at least 4 characters.');return;}if(next!==confirmValue){alert('The passwords do not match.');return;}localStorage.setItem(DEV_PASSWORD_KEY,next);document.getElementById('new-dev-password').value='';document.getElementById('confirm-dev-password').value='';alert('DEV TOOLS password changed.');}
+        function closeSelection(){closeModal('selection-modal');closeModal('details-modal');document.body.classList.remove('dev-mode');}
+        function renderSelection(){setDevPage(1);renderDeveloperSuggestions();const list=document.getElementById('selection-list');list.innerHTML='';gamesLibrary.forEach(g=>{const row=document.createElement('div');row.className='selection-row';const label=document.createElement('span');label.textContent=(g.icon||'🎮')+' '+g.name+(g.file?' — '+g.file:'')+(g.paused?' (Paused)':'');const pause=document.createElement('button');pause.textContent=g.paused?'Resume':'Pause';pause.onclick=()=>{g.paused=!g.paused;if(g.paused&&g.id===document.getElementById('game-frame').dataset.activeId)stopCurrentGame();persistAndRender();};const remove=document.createElement('button');remove.textContent='Remove';remove.className='remove-game';remove.onclick=()=>{if(confirm('Permanently remove '+g.name+'?')){if(g.id===document.getElementById('game-frame').dataset.activeId)stopCurrentGame();gamesLibrary=gamesLibrary.filter(x=>x.id!==g.id);persistAndRender();}};row.append(label,pause,remove);list.append(row);});}
+        async function saveNewGame(){const name=document.getElementById('game-name-input').value.trim(),path=document.getElementById('game-path-input').value.trim(),icon=document.getElementById('game-icon-input').value.trim()||iconFor(name);if(!name||!path){alert('Enter a title and repository HTML filename.');return;}if(!/\.html?$/i.test(path)||/^(?:[a-z]+:)?\/\//i.test(path)||path.startsWith('/')||path.split(/[\\/]/).includes('..')){alert('Enter a relative .html or .htm file path inside this repository.');return;}try{const item={id:'user_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),name,icon,file:path,paused:false};gamesLibrary.push(item);await writeLibrary(gamesLibrary);renderGameList();renderSelection();document.getElementById('game-name-input').value='';document.getElementById('game-icon-input').value='';document.getElementById('game-path-input').value='';closeModal('details-modal');}catch(err){alert('Could not save this game: '+err.message);}}
+        function iconFor(name){const n=name.toLowerCase();if(n.includes('retro bowl')||n.includes('football'))return '🏈';if(n.includes('basket'))return '🏀';if(n.includes('soccer'))return '⚽';if(n.includes('baseball'))return '⚾';if(n.includes('capitalist'))return '💰';return '🎮';}
+        async function persistAndRender(){try{await writeLibrary(gamesLibrary);renderGameList();renderSelection();}catch(e){alert('Could not save library: '+e.message);}}
+        function stopCurrentGame(){const frame=document.getElementById('game-frame');frame.src='about:blank';frame.srcdoc='';frame.removeAttribute('data-active-id');frame.removeAttribute('data-content');if(activeObjectUrl){URL.revokeObjectURL(activeObjectUrl);activeObjectUrl=null;}frame.classList.add('hidden');document.getElementById('placeholder').classList.remove('hidden');document.getElementById('current-game-title').textContent='No Active Game Session';}
+        function loadGame(id,name){const game=gamesLibrary.find(x=>x.id===id);if(game?.paused){alert('This game is paused.');return;}if(!game?.file&&!game?.content){alert('No repository HTML file is set for this game. Open DEV TOOLS to update it.');return;}const frame=document.getElementById('game-frame');document.getElementById('placeholder').classList.add('hidden');frame.classList.remove('hidden');frame.dataset.activeId=id;document.getElementById('current-game-title').textContent=name.toUpperCase();document.querySelectorAll('.game-btn').forEach(b=>b.classList.remove('active'));document.querySelector('[data-id="'+CSS.escape(id)+'"] .game-btn')?.classList.add('active');if(game.content){frame.removeAttribute('src');frame.dataset.content=game.content;frame.srcdoc=game.content;}else{frame.removeAttribute('srcdoc');frame.removeAttribute('data-content');frame.src=new URL(game.file.replace(/\\/g,'/'),location.href).href;}}
+        function renderGameList(){const list=document.getElementById('game-list');list.innerHTML='';gamesLibrary.filter(g=>!g.paused).forEach(game=>{const li=document.createElement('li');li.className='game-item';li.dataset.id=game.id;const button=document.createElement('button');button.className='game-btn';button.type='button';button.textContent=game.name;button.onclick=()=>loadGame(game.id,game.name);const marker=document.createElement('span');marker.className='game-icon';marker.textContent=game.icon||iconFor(game.name);button.prepend(marker);li.append(button);list.append(li);});}
+        async function serializeIDBValue(value,state={map:new WeakMap(),next:1}){if(value===null||typeof value!=='object')return typeof value==='bigint'?{$saveType:'BigInt',value:String(value)}:value;if(value instanceof Date)return{$saveType:'Date',value:value.toISOString()};if(value instanceof Blob)return{$saveType:'Blob',type:value.type,data:Array.from(new Uint8Array(await value.arrayBuffer()))};if(value instanceof ArrayBuffer)return{$saveType:'ArrayBuffer',data:Array.from(new Uint8Array(value))};if(ArrayBuffer.isView(value))return{$saveType:'TypedArray',name:value.constructor.name,data:Array.from(new Uint8Array(value.buffer,value.byteOffset,value.byteLength))};if(state.map.has(value))return{$saveType:'Reference',id:state.map.get(value)};const id=state.next++;state.map.set(value,id);if(value instanceof Map)return{$saveType:'Map',id,entries:await Promise.all(Array.from(value,async([k,v])=>[await serializeIDBValue(k,state),await serializeIDBValue(v,state)]))};if(value instanceof Set)return{$saveType:'Set',id,values:await Promise.all(Array.from(value,v=>serializeIDBValue(v,state)))};if(Array.isArray(value))return{$saveType:'Array',id,items:await Promise.all(value.map(v=>serializeIDBValue(v,state)))};const entries={};for(const key of Object.keys(value))entries[key]=await serializeIDBValue(value[key],state);return{$saveType:'Object',id,entries};}
+        function deserializeIDBValue(value,refs=new Map()){if(value===null||typeof value!=='object'||!value.$saveType)return value;if(value.$saveType==='BigInt')return BigInt(value.value);if(value.$saveType==='Reference')return refs.get(value.id);if(value.$saveType==='Date')return new Date(value.value);if(value.$saveType==='Blob')return new Blob([new Uint8Array(value.data)],{type:value.type});if(value.$saveType==='ArrayBuffer')return new Uint8Array(value.data).buffer;if(value.$saveType==='TypedArray'){const bytes=new Uint8Array(value.data);const type=globalThis[value.name];return typeof type==='function'?new type(bytes.buffer):bytes;}let out;if(value.$saveType==='Array')out=[];else if(value.$saveType==='Map')out=new Map();else if(value.$saveType==='Set')out=new Set();else if(value.$saveType==='Object')out={};else return value;refs.set(value.id,out);if(value.$saveType==='Array')for(const item of value.items)out.push(deserializeIDBValue(item,refs));else if(value.$saveType==='Map')for(const [key,item]of value.entries)out.set(deserializeIDBValue(key,refs),deserializeIDBValue(item,refs));else if(value.$saveType==='Set')for(const item of value.values)out.add(deserializeIDBValue(item,refs));else for(const [key,item]of Object.entries(value.entries))out[key]=deserializeIDBValue(item,refs);return out;}
+        const PRIVATE_IDB_DATABASES=/firebase|auth|credential|token|analytics/i;
+        function isPrivateStorageKey(key){return key===DEV_PASSWORD_KEY||/^firebase:/i.test(key)||/(?:^|[_:-])(auth(?:user|token)?|access[_-]?token|refresh[_-]?token|password|credential)(?:$|[_:-])/i.test(key);}
+        async function exportIndexedDatabases() {
+            if (!window.indexedDB || typeof indexedDB.databases !== 'function') return [];
+            const infos = await indexedDB.databases();
+            const safeInfos = infos.filter(info => info.name && !PRIVATE_IDB_DATABASES.test(info.name));
+            return Promise.all(safeInfos.map(info => new Promise((resolve, reject) => {
+                const request = indexedDB.open(info.name);
+                request.onerror = () => reject(request.error || new Error('Could not open database ' + info.name));
+                request.onsuccess = async () => {
+                    const db = request.result;
+                    try {
+                        const stores = [];
+                        for (const name of Array.from(db.objectStoreNames)) {
+                            const tx = db.transaction(name, 'readonly');
+                            const store = tx.objectStore(name);
+                            const entries = [];
+                            const txDone = new Promise((done, fail) => {
+                                tx.oncomplete = done;
+                                tx.onerror = () => fail(tx.error || new Error('Could not read database ' + db.name));
+                                tx.onabort = () => fail(tx.error || new Error('Database read was aborted: ' + db.name));
+                            });
+                            const cursorReq = store.openCursor();
+                            await new Promise((done, fail) => {
+                                cursorReq.onerror = () => fail(cursorReq.error || new Error('Could not read object store ' + name));
+                                cursorReq.onsuccess = () => {
+                                    const cursor = cursorReq.result;
+                                    if (!cursor) return done();
+                                    entries.push({ key: cursor.key, value: cursor.value });
+                                    cursor.continue();
+                                };
+                            });
+                            await txDone;
+                            stores.push({
+                                name,
+                                keyPath: store.keyPath,
+                                autoIncrement: store.autoIncrement,
+                                indexes: Array.from(store.indexNames, indexName => {
+                                    const index = store.index(indexName);
+                                    return { name: index.name, keyPath: index.keyPath, unique: index.unique, multiEntry: index.multiEntry };
+                                }),
+                                entries: await Promise.all(entries.map(async entry => ({
+                                    key: await serializeIDBValue(entry.key),
+                                    value: await serializeIDBValue(entry.value)
+                                })))
+                            });
+                        }
+                        db.close();
+                        resolve({ name: db.name, version: db.version, stores });
+                    } catch (error) {
+                        db.close();
+                        reject(error);
+                    }
+                };
+            })));
+        }
+        async function restoreIndexedDatabases(snapshots) {
+            if (!Array.isArray(snapshots) || !snapshots.length || !window.indexedDB) return;
+            for (const saved of snapshots) {
+                if (!saved || typeof saved.name !== 'string' || PRIVATE_IDB_DATABASES.test(saved.name) || !Array.isArray(saved.stores)) continue;
+                const infos = typeof indexedDB.databases === 'function' ? await indexedDB.databases() : [];
+                const existing = infos.find(info => info.name === saved.name);
+                let currentVersion = existing?.version || 0;
+                let currentSchema = [];
+                if (existing) {
+                    currentSchema = await new Promise((resolve, reject) => {
+                        const request = indexedDB.open(saved.name);
+                        request.onerror = () => reject(request.error || new Error('Could not inspect database ' + saved.name));
+                        request.onsuccess = () => {
+                            const db = request.result;
+                            try {
+                                currentVersion = db.version;
+                                const schema = Array.from(db.objectStoreNames, name => {
+                                    const store = db.transaction(name, 'readonly').objectStore(name);
+                                    return {
+                                        name,
+                                        keyPath: store.keyPath,
+                                        autoIncrement: store.autoIncrement,
+                                        indexes: Array.from(store.indexNames, indexName => {
+                                            const index = store.index(indexName);
+                                            return { name: index.name, keyPath: index.keyPath, unique: index.unique, multiEntry: index.multiEntry };
+                                        })
+                                    };
+                                });
+                                db.close();
+                                resolve(schema);
+                            } catch (error) {
+                                db.close();
+                                reject(error);
+                            }
+                        };
+                    });
+                }
+                const needsUpgrade = !existing || saved.stores.some(meta => {
+                    const store = currentSchema.find(item => item.name === meta.name);
+                    if (!store || JSON.stringify(store.keyPath) !== JSON.stringify(meta.keyPath) || store.autoIncrement !== !!meta.autoIncrement) return true;
+                    return (meta.indexes || []).some(index => {
+                        const old = store.indexes.find(item => item.name === index.name);
+                        return !old || JSON.stringify(old.keyPath) !== JSON.stringify(index.keyPath) || old.unique !== !!index.unique || old.multiEntry !== !!index.multiEntry;
+                    });
+                }) || currentSchema.some(store => !saved.stores.some(meta => meta.name === store.name));
+                await new Promise((resolve, reject) => {
+                    let wasBlocked = false;
+                    const version = needsUpgrade ? Math.max(currentVersion + 1, Number(saved.version) || 1) : currentVersion;
+                    const request = version ? indexedDB.open(saved.name, version) : indexedDB.open(saved.name);
+                    request.onupgradeneeded = () => {
+                        const db = request.result;
+                        const keep = new Set(saved.stores.map(meta => meta.name));
+                        for (const oldName of Array.from(db.objectStoreNames)) {
+                            if (!keep.has(oldName)) db.deleteObjectStore(oldName);
+                        }
+                        for (const meta of saved.stores) {
+                            let store;
+                            if (db.objectStoreNames.contains(meta.name)) {
+                                store = request.transaction.objectStore(meta.name);
+                                const keyPathChanged = JSON.stringify(store.keyPath) !== JSON.stringify(meta.keyPath);
+                                const autoIncrementChanged = store.autoIncrement !== !!meta.autoIncrement;
+                                if (keyPathChanged || autoIncrementChanged) {
+                                    db.deleteObjectStore(meta.name);
+                                    store = null;
+                                }
+                            }
+                            if (!store) store = db.createObjectStore(meta.name, {
+                                keyPath: meta.keyPath == null ? null : meta.keyPath,
+                                autoIncrement: !!meta.autoIncrement
+                            });
+                            const wantedIndexes = meta.indexes || [];
+                            for (const oldName of Array.from(store.indexNames)) {
+                                const wanted = wantedIndexes.find(index => index.name === oldName);
+                                const old = wanted ? store.index(oldName) : null;
+                                if (!wanted || JSON.stringify(old.keyPath) !== JSON.stringify(wanted.keyPath) || old.unique !== !!wanted.unique || old.multiEntry !== !!wanted.multiEntry) store.deleteIndex(oldName);
+                            }
+                            for (const index of wantedIndexes) {
+                                if (!store.indexNames.contains(index.name)) store.createIndex(index.name, index.keyPath, { unique: !!index.unique, multiEntry: !!index.multiEntry });
+                            }
+                        }
+                    };
+                    request.onerror = () => reject(request.error || new Error('Could not open database ' + saved.name));
+                    request.onblocked = () => {
+                        wasBlocked = true;
+                        reject(new Error('Database ' + saved.name + ' is open in another tab. Close other game tabs and retry the import.'));
+                    };
+                    request.onsuccess = () => {
+                        const db = request.result;
+                        if (wasBlocked) { db.close(); return; }
+                        const names = Array.from(db.objectStoreNames);
+                        if (!names.length) {
+                            db.close();
+                            resolve();
+                            return;
+                        }
+                        try {
+                            const tx = db.transaction(names, 'readwrite');
+                            for (const name of names) tx.objectStore(name).clear();
+                            for (const meta of saved.stores) {
+                                if (!db.objectStoreNames.contains(meta.name)) continue;
+                                const store = tx.objectStore(meta.name);
+                                for (const entry of meta.entries || []) {
+                                    const refs = new Map();
+                                    const key = deserializeIDBValue(entry.key, refs);
+                                    const value = deserializeIDBValue(entry.value, refs);
+                                    if (store.keyPath === null) store.put(value, key);
+                                    else store.put(value);
+                                }
+                            }
+                            tx.oncomplete = () => { db.close(); resolve(); };
+                            tx.onerror = () => { const error = tx.error; db.close(); reject(error || new Error('Could not write database ' + saved.name)); };
+                            tx.onabort = () => { const error = tx.error; db.close(); reject(error || new Error('Database restore was aborted: ' + saved.name)); };
+                        } catch (error) {
+                            db.close();
+                            reject(error);
+                        }
+                    };
+                });
+            }
+        }
+        async function exportLibrary(){try{const siteStorage={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!isPrivateStorageKey(key))siteStorage[key]=localStorage.getItem(key);}const full={format:'GameHubOfflineSave',version:5,theme:localStorage.getItem(THEME_KEY)||'cyan',title:localStorage.getItem(CUSTOM_TITLE_KEY)||'Game Hub',favicon:localStorage.getItem(CUSTOM_FAVICON_KEY)||'',games:gamesLibrary,siteStorage,indexedDatabases:await exportIndexedDatabases()};const blob=new Blob([JSON.stringify(full)],{type:'application/json'});downloadBlob(blob,'gamehub-master-save.json');}catch(e){alert('Could not export save: '+e.message);}}
+        function downloadBlob(blob,name){const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+        function triggerImport(){document.getElementById('import-file').click();}
+        async function importLibrary(event){const file=event.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text()),incoming=Array.isArray(parsed)?parsed:parsed.games;if(!Array.isArray(incoming)||!incoming.every(g=>g&&typeof g.id==='string'&&typeof g.name==='string'&&(typeof g.content==='string'||typeof g.file==='string')))throw new Error('Invalid GameHub save file');if(!confirm('Replace this library and saved game data with the imported master save? Close other Game Hub/game tabs first if database schema changes are needed.'))return;stopCurrentGame();gamesLibrary=incoming;await writeLibrary(gamesLibrary);if(parsed.siteStorage&&typeof parsed.siteStorage==='object'&&!Array.isArray(parsed.siteStorage)){for(const key of Object.keys(localStorage))if(!isPrivateStorageKey(key))localStorage.removeItem(key);for(const [key,value] of Object.entries(parsed.siteStorage)){if(!isPrivateStorageKey(key)&&typeof value==='string')localStorage.setItem(key,value);}}await restoreIndexedDatabases(parsed.indexedDatabases);if(parsed.theme)setTheme(parsed.theme);if(typeof parsed.title==='string'){localStorage.setItem(CUSTOM_TITLE_KEY,parsed.title);document.title=parsed.title;}if(typeof parsed.favicon==='string'){if(parsed.favicon)localStorage.setItem(CUSTOM_FAVICON_KEY,parsed.favicon);else localStorage.removeItem(CUSTOM_FAVICON_KEY);}applyCustomization();renderGameList();renderSelection();alert('Master save imported successfully.');}catch(e){alert('Import failed: '+e.message);}finally{event.target.value='';}}
+    </script>
+</body>
+</html>
