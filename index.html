@@ -607,6 +607,7 @@
         <div class="sidebar-menu">
             <div class="menu-title">Arcade Deck</div>
             <ul id="game-list" class="game-list"></ul>
+<details id="apps-section" class="apps-section"><summary class="menu-title">Apps</summary><p id="apps-empty" class="apps-empty">IN PROGRESS · NO APPS YET</p><ul id="apps-list" class="game-list" aria-label="Apps"></ul></details>
         </div>
         <div class="sidebar-footer">
             <div class="menu-title" style="margin:0 0 4px 0;">Local Profile System</div>
@@ -1013,5 +1014,36 @@
         function triggerImport(){document.getElementById('import-file').click();}
         async function importLibrary(event){const file=event.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text()),incoming=Array.isArray(parsed)?parsed:parsed.games;if(!Array.isArray(incoming)||!incoming.every(g=>g&&typeof g.id==='string'&&typeof g.name==='string'&&(typeof g.content==='string'||typeof g.file==='string')))throw new Error('Invalid GameHub save file');if(!confirm('Replace this library and saved game data with the imported master save? Close other Game Hub/game tabs first if database schema changes are needed.'))return;stopCurrentGame();gamesLibrary=incoming;await writeLibrary(gamesLibrary);if(parsed.siteStorage&&typeof parsed.siteStorage==='object'&&!Array.isArray(parsed.siteStorage)){for(const key of Object.keys(localStorage))if(!isPrivateStorageKey(key))localStorage.removeItem(key);for(const [key,value] of Object.entries(parsed.siteStorage)){if(!isPrivateStorageKey(key)&&typeof value==='string')localStorage.setItem(key,value);}}await restoreIndexedDatabases(parsed.indexedDatabases);if(parsed.theme)setTheme(parsed.theme);if(typeof parsed.title==='string'){localStorage.setItem(CUSTOM_TITLE_KEY,parsed.title);document.title=parsed.title;}if(typeof parsed.favicon==='string'){if(parsed.favicon)localStorage.setItem(CUSTOM_FAVICON_KEY,parsed.favicon);else localStorage.removeItem(CUSTOM_FAVICON_KEY);}applyCustomization();renderGameList();renderSelection();alert('Master save imported successfully.');}catch(e){alert('Import failed: '+e.message);}finally{event.target.value='';}}
     </script>
+</body>
+</html>
+<script>
+(function(){
+  const KEY='gamehub_apps_v1';
+  const style=document.createElement('style');
+  style.textContent='.apps-section{margin-top:10px}.apps-section>summary{cursor:pointer;list-style:none}.apps-section>summary::-webkit-details-marker{display:none}.apps-section>summary::before{content:"▸ ";display:inline-block;width:1.2em}.apps-section[open]>summary::before{content:"▾ "}.apps-empty{font-size:.7rem;line-height:1.5;color:var(--text-main);padding:6px 8px;opacity:.78}.app-link{display:block;width:100%;padding:10px 8px;color:var(--text-main);text-decoration:none;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.app-link::before{content:"▣ ";color:var(--accent)}.app-link:hover{background:var(--bg-card);color:var(--text-light)}.app-status{font-size:.68rem;color:var(--text-muted);margin-left:6px}.app-admin-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:7px;padding:7px;border-bottom:1px solid var(--bg-card)}.app-admin-row button{padding:6px 9px;cursor:pointer;color:var(--text-main);background:transparent;border:1px solid var(--text-muted)}.app-admin-row .remove-app{border-color:var(--danger);color:var(--danger)}.app-add-form{display:grid;gap:8px;margin:12px 0}.app-add-form input{width:100%;padding:8px;background:var(--bg-primary);color:var(--text-main);border:1px solid var(--accent);font:inherit}';
+  document.head.append(style);
+  const appsSection=document.getElementById('apps-section');
+  const tabs=document.querySelector('.dev-page-tabs');
+  const content=document.querySelector('.dev-modal-content');
+  const modal=document.getElementById('selection-modal');
+  if(!appsSection||!tabs||!content||!modal)return;
+  const page=document.createElement('section');page.id='dev-page-3';page.className='dev-page';page.hidden=true;
+  page.innerHTML='<div class="file-note">Apps open as links in a new tab. Only add apps you are allowed to access on this network.</div><form id="app-add-form" class="app-add-form"><input id="app-name" maxlength="60" required placeholder="APP NAME" aria-label="App name"><input id="app-url" type="url" required placeholder="HTTPS APP LINK" aria-label="App link"><input id="app-icon" maxlength="8" placeholder="ICON (optional)" aria-label="App icon"><button class="modal-btn modal-confirm" type="submit">Add App</button></form><div id="app-management-list" class="selection-list" aria-live="polite"></div>';
+  const footer=Array.from(content.children).find(el=>el.classList.contains('modal-actions'));
+  content.insertBefore(page,footer||null);
+  const tab=document.createElement('button');tab.id='dev-tab-3';tab.type='button';tab.className='modal-btn dev-page-tab';tab.textContent='3 · Apps';tab.addEventListener('click',()=>window.setDevPage(3));tabs.append(tab);
+  let currentPage=1;
+  const oldSet=window.setDevPage;
+  window.setDevPage=function(n){currentPage=Math.max(1,Math.min(3,Number(n)||1));[1,2,3].forEach(i=>{const p=document.getElementById('dev-page-'+i),t=document.getElementById('dev-tab-'+i);if(p)p.hidden=i!==currentPage;if(t)t.classList.toggle('active',i===currentPage)});if(currentPage===3)renderManagement();const ft=Array.from(content.children).find(el=>el.classList.contains('modal-actions'));if(ft){const b=ft.querySelectorAll('button');if(b[1])b[1].onclick=()=>window.setDevPage(currentPage-1);if(b[2]){b[2].hidden=currentPage===3;b[2].textContent='Next';b[2].onclick=()=>window.setDevPage(currentPage+1)}}content.scrollTop=0};
+  function read(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x.filter(a=>a&&typeof a.name==='string'&&typeof a.url==='string'):[]}catch{return []}}
+  function write(items){localStorage.setItem(KEY,JSON.stringify(items))}
+  function renderSidebar(){const list=document.getElementById('apps-list'),empty=document.getElementById('apps-empty');if(!list||!empty)return;list.replaceChildren();const items=read().filter(a=>!a.paused);empty.hidden=items.length>0;if(!items.length)return;items.forEach(app=>{const li=document.createElement('li');li.className='game-item';const link=document.createElement('a');link.className='app-link';link.href=app.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=(app.icon?app.icon+' ':'')+app.name;li.append(link);list.append(li)})}
+  function renderManagement(){const list=document.getElementById('app-management-list');if(!list)return;list.replaceChildren();const items=read();if(!items.length){const note=document.createElement('div');note.className='file-note';note.textContent='No apps added yet.';list.append(note);return}items.forEach((app,index)=>{const row=document.createElement('div');row.className='app-admin-row';const label=document.createElement('span');label.textContent=(app.icon?app.icon+' ':'')+app.name+(app.paused?' (Paused)':'');const pause=document.createElement('button');pause.type='button';pause.textContent=app.paused?'Resume':'Pause';pause.onclick=()=>{const next=read();next[index].paused=!next[index].paused;write(next);renderSidebar();renderManagement()};const remove=document.createElement('button');remove.type='button';remove.className='remove-app';remove.textContent='Remove';remove.onclick=()=>{const next=read();next.splice(index,1);write(next);renderSidebar();renderManagement()};row.append(label,pause,remove);list.append(row)})}
+  document.getElementById('app-add-form').addEventListener('submit',function(e){e.preventDefault();const name=document.getElementById('app-name').value.trim(),raw=document.getElementById('app-url').value.trim(),icon=document.getElementById('app-icon').value.trim();let url;try{url=new URL(raw)}catch{alert('Enter a valid HTTPS app link.');return}if(url.protocol!=='https:'){alert('Only HTTPS app links are allowed.');return}const items=read();items.push({name,url:url.href,icon,paused:false});write(items);this.reset();renderSidebar();renderManagement()});
+  const oldRender=window.renderSelection;window.renderSelection=function(){oldRender();renderManagement()};
+  window.setDevPage(1);renderSidebar();
+})();
+</script>
+
 </body>
 </html>
